@@ -70,7 +70,12 @@ workflow {
         ch_ploidy_bed
     )
 
-    RUN_PHARMCAT(GATK_CALL.out.vcf)
+    // Optional per-sample outside call (e.g. CYP2D6) from the 'outside_call' samplesheet column
+    ch_outside = ch_samples.map { row ->
+        tuple(row.sample as String,
+              row.outside_call ? file(row.outside_call, checkIfExists: true) : [])
+    }
+    RUN_PHARMCAT(GATK_CALL.out.vcf.join(ch_outside))
 
     ch_qc = FASTQC.out.zip.map { id, f -> f }
         .mix(FASTP.out.json.map { id, f -> f })

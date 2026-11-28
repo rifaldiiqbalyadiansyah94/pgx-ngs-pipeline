@@ -34,6 +34,17 @@ Required parameters:
 - `--fasta`: GRCh38 reference (`GRCh38_full_analysis_set_plus_decoy_hla.fa`, uncompressed, `chr` contig naming)
 - `--pgx_positions`: `pharmcat_positions.vcf` (must match the PharmCAT version used)
 
+## Outside calls (optional)
+
+Genes that PharmCAT cannot call from a VCF (CYP2D6, HLA) can be supplied per sample as an
+outside call. Add an optional `outside_call` column to the samplesheet pointing to a
+tab-separated file, one gene per line (lines starting with `#` are ignored):
+
+The file is staged as `<sample>.outside.tsv` next to the PharmCAT output, which is where
+`pharmcat_pipeline` looks for it, and it overrides the VCF-based result for that gene.
+Samples without the column or with an empty cell behave exactly as before.
+The pipeline does not call CYP2D6 or HLA itself; it only passes your result to PharmCAT.
+
 ## Usage
 
 Requirements: Nextflow and Docker.
@@ -100,7 +111,7 @@ The pipeline reports the 21 genes that PharmCAT 3.4.0 calls directly from a VCF
 (ABCG2, CACNA1S, CFTR, CYP2B6, CYP2C19, CYP2C9, CYP3A4, CYP3A5, CYP4F2, DPYD, F2, F5,
 G6PD, IFNL3, NAT2, NUDT15, RYR1, SLCO1B1, TPMT, UGT1A1, VKORC1).
 Genes outside PharmCAT's scope (for example UGT2B7 and UGT2B17, which appear in the
-GeT-RM table) are not reported. CYP2D6 and HLA genes are not called by this pipeline (PharmCAT accepts them only as outside calls, which are not wired in yet).
+GeT-RM table) are not reported. CYP2D6 and HLA genes are not called by this pipeline; supply them as optional outside calls (see Outside calls).
 
 
 ## Limitations
